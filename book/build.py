@@ -57,24 +57,24 @@ CODE_PAD = 7.0
 CODE_CHARS = int((TW - 2 * CODE_PAD) // (0.6 * CODE))
 
 # ---------------------------------------------------------------------- colours
-INK = (0.13, 0.12, 0.20)
-MUTED = (0.42, 0.41, 0.50)
-BRAND = (0.36, 0.26, 0.86)      # NOVA violet
-BRAND2 = (0.05, 0.62, 0.78)     # cyan accent
-BRAND_DARK = (0.16, 0.10, 0.42)
-CODE_BG = (0.957, 0.949, 1.0)
-OUT_BG = (0.945, 0.953, 0.961)
+INK = (0.09, 0.08, 0.12)
+MUTED = (0.38, 0.37, 0.44)
+BRAND = (0.72, 0.055, 0.57)     # NOVA pink, deep enough for text
+BRAND2 = (0.894, 0.078, 0.706)  # NOVA pink accent (#e414b4)
+BRAND_DARK = (0.047, 0.043, 0.063)  # ink (#0c0b10)
+CODE_BG = (0.973, 0.969, 0.980)
+OUT_BG = (0.957, 0.957, 0.965)
 ERR_BG = (1.0, 0.945, 0.945)
-TERM_BG = (0.11, 0.10, 0.18)
+TERM_BG = (0.06, 0.055, 0.08)
 WHITE = (1, 1, 1)
 CALLOUTS = {
     "Tip": ((0.93, 0.98, 0.95), (0.12, 0.62, 0.38)),
     "Note": ((0.93, 0.96, 1.0), (0.18, 0.45, 0.85)),
     "Warning": ((1.0, 0.96, 0.90), (0.88, 0.48, 0.08)),
-    "Try it": ((0.96, 0.94, 1.0), BRAND),
+    "Try it": ((0.99, 0.94, 0.98), BRAND),
 }
 SYN = {
-    "keyword": ((0.52, 0.18, 0.78), "Courier-Bold"),
+    "keyword": ((0.72, 0.055, 0.57), "Courier-Bold"),
     "string": ((0.10, 0.52, 0.30), "Courier"),
     "number": ((0.80, 0.38, 0.05), "Courier"),
     "comment": ((0.50, 0.50, 0.56), "Courier-Oblique"),
@@ -144,6 +144,10 @@ class Page:
 
     def rect(self, x, y, w, h, color):
         self.ops.append(("r", x, y, w, h, color))
+
+    def star(self, cx, cy, r, color):
+        """A four-point star, the NOVA mark."""
+        self.ops.append(("s", cx, cy, r, color))
 
     def line(self, x1, y1, x2, y2, color, lw=0.5):
         self.ops.append(("l", x1, y1, x2, y2, color, lw))
@@ -335,7 +339,7 @@ class Book:
         band = 168
         page.rect(0, H - band, W, band, BRAND_DARK)
         page.rect(0, H - band, W, 5, BRAND2)
-        page.text(LEFT, H - 70, label, "Helvetica-Bold", 9, (0.70, 0.66, 1.0))
+        page.text(LEFT, H - 70, label, "Helvetica-Bold", 9, (0.95, 0.45, 0.82))
         y = H - 100
         for line in wrap_runs([(title, "Helvetica-Bold", WHITE, False)], 23, TW):
             self.draw_line(line, LEFT, y, 23)
@@ -356,15 +360,15 @@ class Book:
             self.draw_line(line, LEFT, self.y, size)
             self.y -= 4
         if level == 2:
-            self.page.rect(LEFT, self.y - 2, 26, 1.6, BRAND2)
-            self.y -= 8
+            self.page.rect(LEFT, self.y - 6, 26, 1.6, BRAND2)
+            self.y -= 12
         self.y -= 3
 
     def draw_line(self, line, x0, y, size):
         for text, font, color, code, x in line:
             if code:
                 fsize = size * 0.92
-                self.page.rect(x0 + x - 1.5, y - 2.2, width(text, font, fsize) + 3, fsize + 2.6, (0.93, 0.91, 1.0))
+                self.page.rect(x0 + x - 1.5, y - 2.2, width(text, font, fsize) + 3, fsize + 2.6, (0.945, 0.940, 0.955))
                 self.page.text(x0 + x, y, text, font, fsize, color)
             else:
                 self.page.text(x0 + x, y, text, font, size, color)
@@ -452,7 +456,7 @@ class Book:
                 self.page.text(x, y, "$ ", "Courier-Bold", CODE, BRAND2)
                 self.page.text(x + 1.2 * CODE, y, ln[2:], "Courier-Bold", CODE, WHITE)
             else:
-                self.page.text(x, y, ln, "Courier", CODE, (0.82, 0.82, 0.90))
+                self.page.text(x, y, ln, "Courier", CODE, (0.85, 0.84, 0.88))
         elif kind == "error":
             self.page.text(x, y, ln, "Courier", CODE, (0.55, 0.08, 0.08))
         else:
@@ -500,7 +504,7 @@ class Book:
             if bold:
                 self.page.rect(LEFT, top - h, sum(widths), h, BRAND)
             elif shade:
-                self.page.rect(LEFT, top - h, sum(widths), h, (0.965, 0.96, 1.0))
+                self.page.rect(LEFT, top - h, sum(widths), h, (0.973, 0.969, 0.980))
             x = LEFT
             for i, c in enumerate(cells):
                 y = top - 3
@@ -515,7 +519,7 @@ class Book:
         draw(header, True, False)
         for i, row in enumerate(body):
             draw(row, False, i % 2 == 1)
-        self.page.line(LEFT, self.y, LEFT + sum(widths), self.y, (0.80, 0.78, 0.92), 0.6)
+        self.page.line(LEFT, self.y, LEFT + sum(widths), self.y, (0.84, 0.83, 0.87), 0.6)
         self.y -= 10
 
 
@@ -662,18 +666,19 @@ def front_matter(book: Book) -> list[Page]:
     pages = []
     # Cover
     cover = Page()
+    soft = (0.62, 0.61, 0.68)
     cover.rect(0, 0, W, H, BRAND_DARK)
-    cover.rect(0, H * 0.42, W, 6, BRAND2)
-    for k in range(9):  # a few "stars"
-        x, y = 40 + (k * 47) % 350, 525 + (k * 83) % 95
-        cover.rect(x, y, 2.2, 2.2, (0.75, 0.72, 1.0))
-    cover.text(LEFT, H - 210, "NOVA", "Helvetica-Bold", 64, WHITE)
-    cover.text(LEFT, H - 245, "The Language Book", "Helvetica", 22, (0.82, 0.80, 1.0))
-    cover.text(LEFT, H - 285, "Learn a readable, strongly typed language", "Helvetica", 11, (0.75, 0.73, 0.95))
-    cover.text(LEFT, H - 300, "and see how it was built, from source code to running program.",
-               "Helvetica", 11, (0.75, 0.73, 0.95))
-    cover.text(LEFT, 90, "Ram Mukesh Yadav", "Helvetica-Bold", 13, WHITE)
-    cover.text(LEFT, 72, f"Covers NOVA {__version__}", "Helvetica", 9.5, (0.75, 0.73, 0.95))
+    cover.star(W - 118, H - 150, 62, BRAND2)       # the NOVA mark
+    cover.star(W - 62, H - 72, 9, (0.95, 0.55, 0.85))
+    cover.text(LEFT, H - 120, "THE LANGUAGE BOOK", "Courier-Bold", 10, BRAND2)
+    cover.text(LEFT, H - 290, "NOVA", "Helvetica-Bold", 78, WHITE)
+    cover.rect(LEFT, H - 312, 48, 3, BRAND2)
+    cover.text(LEFT, H - 345, "Learn a readable, strongly typed language", "Helvetica", 12, (0.86, 0.85, 0.90))
+    cover.text(LEFT, H - 362, "and see how it was built, from source code", "Helvetica", 12, (0.86, 0.85, 0.90))
+    cover.text(LEFT, H - 379, "to running program.", "Helvetica", 12, (0.86, 0.85, 0.90))
+    cover.line(LEFT, 120, W - RIGHT, 120, (0.22, 0.21, 0.27), 0.6)
+    cover.text(LEFT, 92, "Ram Mukesh Yadav", "Helvetica-Bold", 13, WHITE)
+    cover.text(LEFT, 74, f"Covers NOVA {__version__}", "Helvetica", 9.5, soft)
     pages.append(cover)
 
     # Copyright / about this book
@@ -716,7 +721,7 @@ def front_matter(book: Book) -> list[Page]:
             nw = width(num, "Helvetica-Bold", 10)
             tx = LEFT + 68 + width(t, "Helvetica", 10) + 6
             dots = "." * max(int((LEFT + TW - nw - 6 - tx) / width(".", "Helvetica", 10)), 0)
-            toc.text(tx, y, dots, "Helvetica", 10, (0.75, 0.74, 0.82))
+            toc.text(tx, y, dots, "Helvetica", 10, (0.78, 0.77, 0.80))
             toc.text(LEFT + TW - nw, y, num, "Helvetica-Bold", 10, BRAND)
             toc.links.append((LEFT, y - 3, LEFT + TW, y + 10, page_index))
             y -= 19
@@ -747,6 +752,16 @@ def content_stream(page: Page) -> bytes:
         if op[0] == "r":
             _, x, y, w, h, (r, g, b) = op
             out.append(f"{r:.3f} {g:.3f} {b:.3f} rg {x:.2f} {y:.2f} {w:.2f} {h:.2f} re f".encode())
+        elif op[0] == "s":
+            _, cx, cy, rad, (r, g, b) = op
+            k = rad * 0.14  # how far the curves bow towards the centre
+            pts = [(cx, cy + rad), (cx + rad, cy), (cx, cy - rad), (cx - rad, cy)]
+            ctl = [(cx + k, cy + k), (cx + k, cy - k), (cx - k, cy - k), (cx - k, cy + k)]
+            path = [f"{pts[0][0]:.2f} {pts[0][1]:.2f} m"]
+            for i in range(4):
+                (qx, qy), (nx, ny) = ctl[i], pts[(i + 1) % 4]
+                path.append(f"{qx:.2f} {qy:.2f} {qx:.2f} {qy:.2f} {nx:.2f} {ny:.2f} c")
+            out.append(f"{r:.3f} {g:.3f} {b:.3f} rg ".encode() + " ".join(path).encode() + b" h f")
         elif op[0] == "l":
             _, x1, y1, x2, y2, (r, g, b), lw = op
             out.append(f"{r:.3f} {g:.3f} {b:.3f} RG {lw:.2f} w {x1:.2f} {y1:.2f} m {x2:.2f} {y2:.2f} l S".encode())
