@@ -24,10 +24,28 @@ class ExtensionTests(unittest.TestCase):
         self.assertEqual(lang["id"], "nova")
         self.assertEqual(lang["extensions"], [".nova"])
         commands = {c["command"] for c in pkg["contributes"]["commands"]}
-        self.assertEqual(commands, {"nova.runFile", "nova.checkFile"})
+        self.assertTrue({"nova.runFile", "nova.checkFile", "nova.formatFile", "nova.newFile",
+                         "nova.openRepl", "nova.openBook"} <= commands)
+        js = (EXT / pkg["main"]).read_text(encoding="utf-8")
+        for command in commands:
+            self.assertIn(f'registerCommand("{command}"', js, f"{command} is never registered")
         for rel in (pkg["main"], lang["configuration"], pkg["contributes"]["grammars"][0]["path"],
                     pkg["contributes"]["snippets"][0]["path"]):
             self.assertTrue((EXT / rel).is_file(), rel)
+
+    def test_activity_bar_panel(self):
+        pkg = self.load("package.json")
+        c = pkg["contributes"]
+        container = c["viewsContainers"]["activitybar"][0]
+        self.assertTrue((EXT / container["icon"]).is_file())
+        view = c["views"][container["id"]][0]
+        js = (EXT / pkg["main"]).read_text(encoding="utf-8")
+        self.assertIn(f'registerTreeDataProvider("{view["id"]}"', js)
+        icon = c["languages"][0]["icon"]
+        for variant in ("light", "dark"):
+            self.assertTrue((EXT / icon[variant]).is_file())
+        for item in c["menus"]["view/title"]:
+            self.assertIn(item["command"], {x["command"] for x in c["commands"]})
 
     def test_grammar_regexes_compile(self):
         def walk(node):

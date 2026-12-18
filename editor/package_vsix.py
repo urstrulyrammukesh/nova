@@ -27,6 +27,8 @@ FILES = [
     "README.md",
     "LICENSE.txt",
     "icon.png",
+    "media/nova-activity.svg",
+    "media/nova-file.svg",
 ]
 
 CONTENT_TYPES = {
@@ -35,6 +37,7 @@ CONTENT_TYPES = {
     ".md": "text/markdown",
     ".txt": "text/plain",
     ".png": "image/png",
+    ".svg": "image/svg+xml",
     ".vsixmanifest": "text/xml",
 }
 

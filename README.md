@@ -35,7 +35,7 @@ python3 -m unittest discover -s tests   # run the test suite
 ```
 
 See [docs/installation.md](docs/installation.md) to put `nova` on your PATH and set up VS Code.
-For editor support, install the extension with `code --install-extension editor/nova-lang-0.2.0.vsix`.
+For editor support, install the extension with `code --install-extension editor/nova-lang-0.2.1.vsix`.
 
 ## Language at a glance
 

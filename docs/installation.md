@@ -43,11 +43,11 @@ python3 -m unittest discover -s tests
 
 ### Install the extension (recommended)
 
-The repository includes a ready-built package, `editor/nova-lang-0.2.0.vsix`.
+The repository includes a ready-built package, `editor/nova-lang-0.2.1.vsix`.
 Install it once:
 
 ```bash
-code --install-extension editor/nova-lang-0.2.0.vsix
+code --install-extension editor/nova-lang-0.2.1.vsix
 ```
 
 or, in VS Code, open the Extensions view, click **…** → **Install from VSIX…**

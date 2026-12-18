@@ -1,9 +1,20 @@
 # Changelog
 
+## VS Code extension 0.2.1 — 2026-12-18
+
+### Added
+- NOVA icon in the Activity Bar. It opens a NOVA panel with Run, Check and
+  Format for the current file, every `.nova` file in the workspace, New file,
+  REPL, the installed NOVA version, and links to the book and docs.
+- `.nova` files get a NOVA file icon in file-icon themes that show language
+  icons.
+- New commands: NOVA: Format File, NOVA: New File, NOVA: Open REPL,
+  NOVA: Read the Book.
+
 ## 0.2.0 — 2026-12-18
 
 ### Added
-- VS Code extension packaged as `editor/nova-lang-0.2.0.vsix`, built by
+- VS Code extension packaged as a `.vsix`, built by
   `editor/package_vsix.py` (plain Python, no Node or vsce). The extension now
   has an icon, a README and repository links.
 - `nova format`: formats files and folders in place, `--check` for CI,

@@ -2,7 +2,7 @@
   "name": "nova-lang",
   "displayName": "NOVA Language",
   "description": "Syntax highlighting, snippets, completion, diagnostics, formatting and a Run command for the NOVA programming language.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "nova-lang",
   "license": "MIT",
   "icon": "icon.png",
@@ -40,7 +40,11 @@
         "extensions": [
           ".nova"
         ],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./media/nova-file.svg",
+          "dark": "./media/nova-file.svg"
+        }
       }
     ],
     "grammars": [
@@ -64,7 +68,33 @@
       },
       {
         "command": "nova.checkFile",
-        "title": "NOVA: Check File"
+        "title": "NOVA: Check File",
+        "icon": "$(check)"
+      },
+      {
+        "command": "nova.formatFile",
+        "title": "NOVA: Format File",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "nova.newFile",
+        "title": "NOVA: New File",
+        "icon": "$(new-file)"
+      },
+      {
+        "command": "nova.openRepl",
+        "title": "NOVA: Open REPL",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "nova.openBook",
+        "title": "NOVA: Read the Book",
+        "icon": "$(book)"
+      },
+      {
+        "command": "nova.refreshPanel",
+        "title": "NOVA: Refresh Panel",
+        "icon": "$(refresh)"
       }
     ],
     "menus": {
@@ -73,6 +103,29 @@
           "command": "nova.runFile",
           "when": "resourceLangId == nova",
           "group": "navigation"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "nova.runFile",
+          "when": "view == nova.home",
+          "group": "navigation@1"
+        },
+        {
+          "command": "nova.newFile",
+          "when": "view == nova.home",
+          "group": "navigation@2"
+        },
+        {
+          "command": "nova.refreshPanel",
+          "when": "view == nova.home",
+          "group": "navigation@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "nova.refreshPanel",
+          "when": "false"
         }
       ]
     },
@@ -98,6 +151,25 @@
           "description": "Run 'nova check' when a .nova file is opened or saved and show problems in the editor."
         }
       }
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "nova",
+          "title": "NOVA",
+          "icon": "media/nova-activity.svg"
+        }
+      ]
+    },
+    "views": {
+      "nova": [
+        {
+          "id": "nova.home",
+          "name": "NOVA",
+          "icon": "media/nova-activity.svg",
+          "contextualTitle": "NOVA"
+        }
+      ]
     }
   }
 }

@@ -27,7 +27,7 @@ Legend: ✅ implemented and tested · 🧪 experimental · 📋 planned
 | Imports: stdlib + local `.nova` files | ✅ | cycles detected |
 | Stdlib: math strings lists json time filesystem collections | ✅ | see `docs/standard-library.md` |
 | CLI: run check format repl tokens ast version help | ✅ | |
-| VS Code extension | 🧪 | packaged as `editor/nova-lang-0.2.0.vsix` (by `editor/package_vsix.py`, no Node needed); installed in VS Code 1.149 and **NOVA: Run File** ran `examples/hello.nova` in the integrated terminal ("Welcome to NOVA"). Not on the Marketplace. Diagnostics and Format Document not yet checked by hand in a live window |
+| VS Code extension | 🧪 | packaged as `editor/nova-lang-0.2.1.vsix` (by `editor/package_vsix.py`, no Node needed); installed in VS Code 1.149 and **NOVA: Run File** ran `examples/hello.nova` in the integrated terminal ("Welcome to NOVA"). 0.2.1 adds a NOVA icon in the Activity Bar with a NOVA panel (run/check/format, workspace .nova files, REPL, version, book and docs); its tree code was run against a mock VS Code API, and 0.2.1 is installed in VS Code, but the panel has not yet been looked at in a reloaded window. Not on the Marketplace. Diagnostics and Format Document not yet checked by hand in a live window |
 | Formatter (`nova format`) | ✅ | self-verifying; does not wrap long lines yet |
 | `try`/`catch` in NOVA, string interpolation | 📋 | |
 | Static typing, generics, traits, enums, pattern matching (NOVA PRO) | 📋 | |

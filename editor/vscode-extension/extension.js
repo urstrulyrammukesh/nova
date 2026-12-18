@@ -164,7 +164,173 @@ function completionItems() {
   return items;
 }
 
+// ---------------------------------------------------------------------------
+// The NOVA panel: the NOVA icon in the Activity Bar opens this tree.
+
+const BOOK_URL = "https://urstrulyrammukesh.vercel.app/assets/NOVA-Book.pdf";
+const REPO_URL = "https://github.com/urstrulyrammukesh/nova";
+
+function firstFolderUri() {
+  const folders = vscode.workspace.workspaceFolders;
+  return folders && folders.length ? folders[0].uri : undefined;
+}
+
+/** Open a doc from the workspace if it has one (the NOVA repo does), else on GitHub. */
+async function openDoc(rel) {
+  const folder = firstFolderUri();
+  if (folder) {
+    const local = vscode.Uri.joinPath(folder, ...rel.split("/"));
+    if (fs.existsSync(local.fsPath)) {
+      await vscode.commands.executeCommand("markdown.showPreview", local);
+      return;
+    }
+  }
+  await vscode.env.openExternal(vscode.Uri.parse(`${REPO_URL}/blob/main/${rel}`));
+}
+
+function novaVersion() {
+  return new Promise((resolve) => {
+    const [program, ...args] = novaCommand(firstFolderUri());
+    cp.execFile(program, [...args, "version"], { timeout: 10000 }, (err, stdout) => {
+      resolve(err ? undefined : stdout.trim());
+    });
+  });
+}
+
+function action(label, icon, command, opts = {}) {
+  const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.None);
+  item.iconPath = new vscode.ThemeIcon(icon);
+  if (command) item.command = { command, title: label, arguments: opts.args || [] };
+  if (opts.description) item.description = opts.description;
+  item.tooltip = opts.tooltip || label;
+  return item;
+}
+
+class NovaPanel {
+  constructor() {
+    this._changed = new vscode.EventEmitter();
+    this.onDidChangeTreeData = this._changed.event;
+    this.version = undefined;
+    novaVersion().then((v) => { this.version = v; this.refresh(); });
+  }
+
+  refresh() {
+    this._changed.fire(undefined);
+  }
+
+  getTreeItem(item) {
+    return item;
+  }
+
+  async getChildren(parent) {
+    if (!parent) {
+      const group = (label, key, icon) => {
+        const g = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.Expanded);
+        g.key = key;
+        g.iconPath = new vscode.ThemeIcon(icon);
+        return g;
+      };
+      return [
+        group("Current file", "current", "file-code"),
+        group("NOVA files", "files", "files"),
+        group("Tools", "tools", "tools"),
+        group("Learn", "learn", "book"),
+      ];
+    }
+    if (parent.key === "current") {
+      const editor = vscode.window.activeTextEditor;
+      const isNova = editor && editor.document.languageId === "nova";
+      const name = isNova ? path.basename(editor.document.fileName) : "open a .nova file";
+      return [
+        action("Run", "play", "nova.runFile", { description: name, tooltip: "Run the current file in the terminal (Cmd+F5)" }),
+        action("Check", "check", "nova.checkFile", { tooltip: "Find problems without running" }),
+        action("Format", "sparkle", "nova.formatFile", { tooltip: "Format with nova format" }),
+      ];
+    }
+    if (parent.key === "files") {
+      const uris = await vscode.workspace.findFiles("**/*.nova", "**/{node_modules,.git}/**", 200);
+      if (!uris.length) {
+        return [action("No .nova files yet: create one", "new-file", "nova.newFile")];
+      }
+      uris.sort((a, b) => vscode.workspace.asRelativePath(a).localeCompare(vscode.workspace.asRelativePath(b)));
+      return uris.map((uri) => {
+        const rel = vscode.workspace.asRelativePath(uri);
+        const item = new vscode.TreeItem(path.basename(rel), vscode.TreeItemCollapsibleState.None);
+        item.resourceUri = uri;
+        item.iconPath = vscode.Uri.joinPath(this.extensionUri, "media", "nova-file.svg");
+        item.description = path.dirname(rel) === "." ? "" : path.dirname(rel);
+        item.command = { command: "vscode.open", title: "Open", arguments: [uri] };
+        item.tooltip = rel;
+        return item;
+      });
+    }
+    if (parent.key === "tools") {
+      return [
+        action("New NOVA file", "new-file", "nova.newFile"),
+        action("Open REPL", "terminal", "nova.openRepl", { tooltip: "Interactive NOVA shell in the terminal" }),
+        action("Version", "info", undefined, { description: this.version || "nova command not found" }),
+      ];
+    }
+    if (parent.key === "learn") {
+      return [
+        action("Read the NOVA book (PDF)", "book", "nova.openBook"),
+        action("Language reference", "symbol-keyword", "nova.openDoc", { args: ["docs/language-reference.md"] }),
+        action("Standard library", "library", "nova.openDoc", { args: ["docs/standard-library.md"] }),
+        action("Tutorials", "mortar-board", "nova.openDoc", { args: ["docs/tutorials.md"] }),
+        action("NOVA on GitHub", "github", "nova.openUrl", { args: [REPO_URL] }),
+      ];
+    }
+    return [];
+  }
+}
+
+let replTerminal;
+
+function openRepl() {
+  if (!replTerminal || replTerminal.exitStatus !== undefined) {
+    const cmd = novaCommand(firstFolderUri()).map(shellQuote).join(" ");
+    replTerminal = vscode.window.createTerminal({ name: "NOVA REPL" });
+    replTerminal.sendText(`${cmd} repl`);
+  }
+  replTerminal.show();
+}
+
+async function newFile() {
+  const doc = await vscode.workspace.openTextDocument({
+    language: "nova",
+    content: 'let name = "NOVA"\n\nfunction greet(person):\n    show("Welcome to " + person)\n\ngreet(name)\n',
+  });
+  await vscode.window.showTextDocument(doc);
+}
+
+async function formatFile() {
+  const editor = vscode.window.activeTextEditor;
+  if (!editor || editor.document.languageId !== "nova") {
+    vscode.window.showWarningMessage("Open a .nova file to format it.");
+    return;
+  }
+  await vscode.commands.executeCommand("editor.action.formatDocument");
+}
+
 function activate(context) {
+  const panel = new NovaPanel();
+  panel.extensionUri = context.extensionUri;
+  const watcher = vscode.workspace.createFileSystemWatcher("**/*.nova", false, true, false);
+  context.subscriptions.push(
+    vscode.window.registerTreeDataProvider("nova.home", panel),
+    watcher,
+    watcher.onDidCreate(() => panel.refresh()),
+    watcher.onDidDelete(() => panel.refresh()),
+    vscode.window.onDidChangeActiveTextEditor(() => panel.refresh()),
+    vscode.commands.registerCommand("nova.refreshPanel", () => panel.refresh()),
+    vscode.commands.registerCommand("nova.formatFile", formatFile),
+    vscode.commands.registerCommand("nova.newFile", newFile),
+    vscode.commands.registerCommand("nova.openRepl", openRepl),
+    vscode.commands.registerCommand("nova.openBook", () => vscode.env.openExternal(vscode.Uri.parse(BOOK_URL))),
+    vscode.commands.registerCommand("nova.openDoc", openDoc),
+    vscode.commands.registerCommand("nova.openUrl", (url) => vscode.env.openExternal(vscode.Uri.parse(url)))
+  );
+
   const collection = vscode.languages.createDiagnosticCollection("nova");
   const staticItems = completionItems();
   const enabled = () => vscode.workspace.getConfiguration("nova").get("diagnosticsOnSave");
