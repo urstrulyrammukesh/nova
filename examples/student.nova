@@ -1,0 +1,26 @@
+# Lists and maps
+
+let student = {
+    "name": "Alex",
+    "age": 20,
+    "grades": [88, 92, 79],
+}
+
+show(student["name"])
+student["age"] += 1
+append(student["grades"], 95)
+
+let sum = 0
+for g in student["grades"]:
+    sum += g
+
+show(student["name"], "is", student["age"], "years old")
+show("Average grade:", sum / length(student["grades"]))
+
+when has_key(student, "email"):
+    show(student["email"])
+otherwise:
+    show("No email on file")
+
+for key in keys(student):
+    show(key, "->", student[key])

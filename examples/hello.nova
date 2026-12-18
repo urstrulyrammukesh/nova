@@ -1,0 +1,6 @@
+let name = "NOVA"
+
+function greet(person):
+    show("Welcome to " + person)
+
+greet(name)

@@ -1,0 +1,23 @@
+# A small calculator. Reads two numbers and an operator from the user.
+import math
+
+function calculate(a, op, b):
+    when op == "+":
+        return a + b
+    otherwise when op == "-":
+        return a - b
+    otherwise when op == "*":
+        return a * b
+    otherwise when op == "/":
+        when b == 0:
+            return "cannot divide by zero"
+        return a / b
+    otherwise when op == "^":
+        return math.power(a, b)
+    otherwise:
+        return "unknown operator " + op
+
+let a = to_float(ask("First number: "))
+let op = ask("Operator (+ - * / ^): ")
+let b = to_float(ask("Second number: "))
+show("Result:", calculate(a, op, b))

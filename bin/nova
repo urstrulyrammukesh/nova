@@ -1,0 +1,4 @@
+#!/bin/sh
+# NOVA launcher: runs the interpreter from this repository without installing it.
+NOVA_HOME="$(cd "$(dirname "$0")/.." && pwd)"
+PYTHONPATH="$NOVA_HOME${PYTHONPATH:+:$PYTHONPATH}" exec python3 -m nova "$@"

@@ -1,0 +1,39 @@
+{
+  "Function": {
+    "prefix": "function",
+    "body": ["function ${1:name}(${2:params}):", "    ${3:return null}"],
+    "description": "Declare a function"
+  },
+  "When": {
+    "prefix": "when",
+    "body": ["when ${1:condition}:", "    ${2:pass}"],
+    "description": "Conditional block"
+  },
+  "When / otherwise": {
+    "prefix": "whenotherwise",
+    "body": ["when ${1:condition}:", "    ${2:pass}", "otherwise:", "    ${3:pass}"],
+    "description": "Conditional with an otherwise branch"
+  },
+  "Repeat": {
+    "prefix": "repeat",
+    "body": ["repeat ${1:3}:", "    ${2:show(\"NOVA\")}"],
+    "description": "Repeat a block a fixed number of times"
+  },
+  "While": {
+    "prefix": "while",
+    "body": ["while ${1:condition}:", "    ${2:pass}"],
+    "description": "While loop"
+  },
+  "For": {
+    "prefix": "for",
+    "body": ["for ${1:item} in ${2:items}:", "    ${3:show($1)}"],
+    "description": "Loop over a list, string or map"
+  },
+  "Let": { "prefix": "let", "body": ["let ${1:name} = ${2:value}"], "description": "Declare a variable" },
+  "Show": { "prefix": "show", "body": ["show(${1:value})"], "description": "Print a value" },
+  "Map": {
+    "prefix": "map",
+    "body": ["let ${1:name} = {", "    \"${2:key}\": ${3:value},", "}"],
+    "description": "Map literal"
+  }
+}

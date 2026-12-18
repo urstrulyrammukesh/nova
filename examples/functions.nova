@@ -1,0 +1,33 @@
+# Functions, recursion and type annotations
+
+function add(a, b):
+    return a + b
+
+function factorial(n: Int) -> Int:
+    when n <= 1:
+        return 1
+    return n * factorial(n - 1)
+
+# Functions may call functions declared later (declarations are hoisted).
+function is_even(n):
+    when n == 0:
+        return true
+    return is_odd(n - 1)
+
+function is_odd(n):
+    when n == 0:
+        return false
+    return is_even(n - 1)
+
+show(add(10, 20))
+show("10! =", factorial(10))
+show("7 is odd:", is_odd(7))
+
+# Functions are values
+function twice(f, x):
+    return f(f(x))
+
+function inc(x):
+    return x + 1
+
+show(twice(inc, 5))

@@ -1,0 +1,55 @@
+# NOVA standard library: collections
+# Higher-level list helpers, written in NOVA itself.
+#
+#   import collections
+#   show(collections.sum([1, 2, 3]))        # 6
+
+function sum(items):
+    let total = 0
+    for item in items:
+        total += item
+    return total
+
+function average(items):
+    assert(length(items) > 0, "average() needs at least one item")
+    return sum(items) / length(items)
+
+function map_list(items, transform):
+    let result = []
+    for item in items:
+        append(result, transform(item))
+    return result
+
+function filter_list(items, keep):
+    let result = []
+    for item in items:
+        when keep(item):
+            append(result, item)
+    return result
+
+function reduce(items, combine, start):
+    let acc = start
+    for item in items:
+        acc = combine(acc, item)
+    return acc
+
+function count_if(items, test):
+    let count = 0
+    for item in items:
+        when test(item):
+            count += 1
+    return count
+
+function unique(items):
+    let result = []
+    for item in items:
+        when not (item in result):
+            append(result, item)
+    return result
+
+function flatten(lists):
+    let result = []
+    for inner in lists:
+        for item in inner:
+            append(result, item)
+    return result

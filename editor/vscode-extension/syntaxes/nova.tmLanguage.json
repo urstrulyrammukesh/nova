@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "NOVA",
+  "scopeName": "source.nova",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#function-declaration" },
+    { "include": "#string-double" },
+    { "include": "#string-single" },
+    { "include": "#number" },
+    { "include": "#keyword" },
+    { "include": "#constant" },
+    { "include": "#type" },
+    { "include": "#builtin" },
+    { "include": "#function-call" },
+    { "include": "#operator" }
+  ],
+  "repository": {
+    "comment": { "name": "comment.line.number-sign.nova", "match": "#.*$" },
+    "function-declaration": {
+      "match": "\\b(function)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+      "captures": {
+        "1": { "name": "storage.type.function.nova" },
+        "2": { "name": "entity.name.function.nova" }
+      }
+    },
+    "string-double": {
+      "name": "string.quoted.double.nova",
+      "begin": "\"", "end": "\"|$",
+      "patterns": [{ "name": "constant.character.escape.nova", "match": "\\\\[ntr0\\\\\"']" }]
+    },
+    "string-single": {
+      "name": "string.quoted.single.nova",
+      "begin": "'", "end": "'|$",
+      "patterns": [{ "name": "constant.character.escape.nova", "match": "\\\\[ntr0\\\\\"']" }]
+    },
+    "number": {
+      "name": "constant.numeric.nova",
+      "match": "\\b[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?\\b"
+    },
+    "keyword": {
+      "patterns": [
+        { "name": "keyword.control.nova", "match": "\\b(when|otherwise|while|repeat|for|in|break|continue|return|pass|import|as)\\b" },
+        { "name": "storage.type.nova", "match": "\\b(let|const|function)\\b" },
+        { "name": "keyword.operator.logical.nova", "match": "\\b(and|or|not)\\b" }
+      ]
+    },
+    "constant": { "name": "constant.language.nova", "match": "\\b(true|false|null)\\b" },
+    "type": { "name": "support.type.nova", "match": "\\b(Int|Float|Number|String|Bool|Null|List|Map|Function|Module|Any)\\b" },
+    "builtin": {
+      "name": "support.function.builtin.nova",
+      "match": "\\b(show|ask|length|type_of|to_text|to_int|to_float|range|append|keys|values|has_key|assert)\\b(?=\\s*\\()"
+    },
+    "function-call": {
+      "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\s*(?=\\()",
+      "captures": { "1": { "name": "entity.name.function.call.nova" } }
+    },
+    "operator": {
+      "name": "keyword.operator.nova",
+      "match": "\\*\\*|//|==|!=|<=|>=|\\+=|-=|\\*=|/=|->|[+\\-*/%<>=]"
+    }
+  }
+}

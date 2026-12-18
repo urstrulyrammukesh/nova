@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nova-lang"
+version = "0.2.0"
+description = "NOVA: a readable, strongly typed general-purpose programming language"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+nova = "nova.cli.main:main"
+
+[tool.setuptools.packages.find]
+include = ["nova*"]
+
+[tool.setuptools.package-data]
+"nova.stdlib" = ["*.nova"]
