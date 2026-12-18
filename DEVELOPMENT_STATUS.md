@@ -27,7 +27,7 @@ Legend: ✅ implemented and tested · 🧪 experimental · 📋 planned
 | Imports: stdlib + local `.nova` files | ✅ | cycles detected |
 | Stdlib: math strings lists json time filesystem collections | ✅ | see `docs/standard-library.md` |
 | CLI: run check format repl tokens ast version help | ✅ | |
-| VS Code extension | 🧪 | files validated by tests; not yet exercised inside a running VS Code by automation |
+| VS Code extension | 🧪 | packaged as `editor/nova-lang-0.2.0.vsix` (by `editor/package_vsix.py`, no Node needed); installed in VS Code 1.149 and **NOVA: Run File** ran `examples/hello.nova` in the integrated terminal ("Welcome to NOVA"). Not on the Marketplace. Diagnostics and Format Document not yet checked by hand in a live window |
 | Formatter (`nova format`) | ✅ | self-verifying; does not wrap long lines yet |
 | `try`/`catch` in NOVA, string interpolation | 📋 | |
 | Static typing, generics, traits, enums, pattern matching (NOVA PRO) | 📋 | |
@@ -68,13 +68,14 @@ should be judged against these numbers.
 - `.` member access works on modules only.
 - REPL: a failed statement may leave its declared names visible to later checks.
 - `ask()` returns `null` at end of input.
-- The VS Code extension isn't packaged as a `.vsix` (needs Node/vsce); use the
-  "Try the NOVA extension" launch configuration.
+- The VS Code extension isn't published on the Marketplace; install the
+  `.vsix` from the repository.
 
 ## Next milestones
 
-1. **Phase 5 finish**: exercise the extension (diagnostics, run, format) in a
-   live VS Code; long-line wrapping in the formatter.
+1. **Phase 5 finish**: check diagnostics and Format Document by hand in a live
+   VS Code (Run File is done); long-line wrapping in the formatter; Marketplace
+   publishing (needs a publisher account).
 2. Error handling in NOVA (`try`/`catch` or a result type), string interpolation.
 3. Records/structs.
 4. **Phase 7**: bytecode instruction set → compiler from the existing AST →

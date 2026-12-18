@@ -35,6 +35,7 @@ python3 -m unittest discover -s tests   # run the test suite
 ```
 
 See [docs/installation.md](docs/installation.md) to put `nova` on your PATH and set up VS Code.
+For editor support, install the extension with `code --install-extension editor/nova-lang-0.2.0.vsix`.
 
 ## Language at a glance
 
@@ -107,7 +108,7 @@ nova/                 the implementation
   cli/                the nova command and the REPL
 tests/                unittest suite (no third-party packages)
 examples/             runnable sample programs
-editor/vscode-extension/   VS Code language support
+editor/vscode-extension/   VS Code language support (package_vsix.py builds the .vsix)
 docs/                 reference, standard library, tutorials, installation
 bin/                  nova (macOS/Linux) and nova.cmd (Windows) launchers
 ```

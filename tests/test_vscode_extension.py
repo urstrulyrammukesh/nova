@@ -1,6 +1,7 @@
 """Static checks of the VS Code extension (it is plain JS with no build step)."""
 
 import json
+import pathlib
 import re
 import unittest
 
@@ -58,6 +59,30 @@ class ExtensionTests(unittest.TestCase):
         for name, snip in self.load("snippets/nova.json").items():
             self.assertIn("prefix", snip, name)
             self.assertIn("body", snip, name)
+
+    def test_vsix_package_builds(self):
+        import importlib.util, json, tempfile, zipfile
+        from xml.dom import minidom
+        spec = importlib.util.spec_from_file_location("package_vsix", ROOT / "editor" / "package_vsix.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = mod.build(pathlib.Path(tmp) / "nova.vsix")
+            with zipfile.ZipFile(out) as z:
+                names = set(z.namelist())
+                for f in mod.FILES:
+                    self.assertIn(f"extension/{f}", names)
+                manifest = minidom.parseString(z.read("extension.vsixmanifest"))
+                minidom.parseString(z.read("[Content_Types].xml"))
+                pkg = json.loads(z.read("extension/package.json"))
+        ident = manifest.getElementsByTagName("Identity")[0]
+        self.assertEqual(ident.getAttribute("Version"), pkg["version"])
+        self.assertEqual(ident.getAttribute("Id"), pkg["name"])
+
+    def test_committed_vsix_matches_version(self):
+        pkg = self.load("package.json")
+        self.assertTrue((ROOT / "editor" / f"{pkg['name']}-{pkg['version']}.vsix").is_file(),
+                        "rebuild with: python3 editor/package_vsix.py")
 
 
 if __name__ == "__main__":

@@ -3,6 +3,9 @@
 ## 0.2.0 — 2026-12-18
 
 ### Added
+- VS Code extension packaged as `editor/nova-lang-0.2.0.vsix`, built by
+  `editor/package_vsix.py` (plain Python, no Node or vsce). The extension now
+  has an icon, a README and repository links.
 - `nova format`: formats files and folders in place, `--check` for CI,
   `--stdout`, and `-` for standard input. Keeps every comment and literal
   spelling. Re-parses its own output and refuses to write if the syntax tree or
